@@ -1,0 +1,120 @@
+{
+  "clients": {
+    "fc30b80a-1ada-4a70-b72b-fa50c6228c8e": {
+      "client_id": "fc30b80a-1ada-4a70-b72b-fa50c6228c8e",
+      "nom": "Admin",
+      "prenom": "Système",
+      "email": "admin@bank.com",
+      "telephone": "0000000000",
+      "identifiant": "admin",
+      "mot_de_passe": "admin123",
+      "role": "admin",
+      "date_creation": "2026-04-10T16:04:11.635110"
+    },
+    "d9ca9793-f214-4d28-bf37-ac00c3254ce6": {
+      "client_id": "d9ca9793-f214-4d28-bf37-ac00c3254ce6",
+      "nom": "Dupont",
+      "prenom": "Jean",
+      "email": "jean.dupont@email.com",
+      "telephone": "0123456789",
+      "identifiant": "jdupont",
+      "mot_de_passe": "password123",
+      "role": "client",
+      "date_creation": "2026-04-10T16:04:11.635110"
+    }
+  },
+  "comptes": {
+    "2362551605": {
+      "numero_compte": "2362551605",
+      "client_id": "d9ca9793-f214-4d28-bf37-ac00c3254ce6",
+      "type_compte": "courant",
+      "solde": 949.5,
+      "date_creation": "2026-04-10T16:04:11.635110",
+      "transactions": [
+        {
+          "transaction_id": "e5d7683b-d604-4118-a97b-01c63fa7e10d",
+          "numero_compte": "2362551605",
+          "type_transaction": "depot",
+          "montant": 1000.0,
+          "compte_origine": null,
+          "description": "Dépôt initial",
+          "date_transaction": "2026-04-10T16:04:11.635110"
+        },
+        {
+          "transaction_id": "cd7c0ccc-e425-4c3f-a537-930682b27336",
+          "numero_compte": "2362551605",
+          "type_transaction": "retrait",
+          "montant": 50.0,
+          "compte_origine": null,
+          "description": "Retrait ATM",
+          "date_transaction": "2026-04-10T16:04:11.635110"
+        },
+        {
+          "transaction_id": "37c3eaaf-0367-419f-8258-af92afc93f10",
+          "numero_compte": "2362551605",
+          "type_transaction": "retrait",
+          "montant": 0.5,
+          "compte_origine": null,
+          "description": "Frais pour retrait",
+          "date_transaction": "2026-04-10T16:04:11.635110"
+        }
+      ]
+    },
+    "6235811698": {
+      "numero_compte": "6235811698",
+      "client_id": "d9ca9793-f214-4d28-bf37-ac00c3254ce6",
+      "type_compte": "epargne",
+      "solde": 500.0,
+      "date_creation": "2026-04-10T16:04:11.635110",
+      "transactions": [
+        {
+          "transaction_id": "ea30477c-f3aa-4a34-ae23-aa3e525e6575",
+          "numero_compte": "6235811698",
+          "type_transaction": "depot",
+          "montant": 500.0,
+          "compte_origine": null,
+          "description": "Épargne initiale",
+          "date_transaction": "2026-04-10T16:04:11.635110"
+        }
+      ]
+    }
+  },
+  "transactions": {
+    "e5d7683b-d604-4118-a97b-01c63fa7e10d": {
+      "transaction_id": "e5d7683b-d604-4118-a97b-01c63fa7e10d",
+      "numero_compte": "2362551605",
+      "type_transaction": "depot",
+      "montant": 1000.0,
+      "compte_origine": null,
+      "description": "Dépôt initial",
+      "date_transaction": "2026-04-10T16:04:11.635110"
+    },
+    "ea30477c-f3aa-4a34-ae23-aa3e525e6575": {
+      "transaction_id": "ea30477c-f3aa-4a34-ae23-aa3e525e6575",
+      "numero_compte": "6235811698",
+      "type_transaction": "depot",
+      "montant": 500.0,
+      "compte_origine": null,
+      "description": "Épargne initiale",
+      "date_transaction": "2026-04-10T16:04:11.635110"
+    },
+    "cd7c0ccc-e425-4c3f-a537-930682b27336": {
+      "transaction_id": "cd7c0ccc-e425-4c3f-a537-930682b27336",
+      "numero_compte": "2362551605",
+      "type_transaction": "retrait",
+      "montant": 50.0,
+      "compte_origine": null,
+      "description": "Retrait ATM",
+      "date_transaction": "2026-04-10T16:04:11.635110"
+    },
+    "37c3eaaf-0367-419f-8258-af92afc93f10": {
+      "transaction_id": "37c3eaaf-0367-419f-8258-af92afc93f10",
+      "numero_compte": "2362551605",
+      "type_transaction": "retrait",
+      "montant": 0.5,
+      "compte_origine": null,
+      "description": "Frais pour retrait",
+      "date_transaction": "2026-04-10T16:04:11.635110"
+    }
+  }
+}
