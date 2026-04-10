@@ -1,5 +1,6 @@
 from models.models import TypeTransaction
 from history.history import afficher_historique, afficher_historique_filtre
+from services.feux_interets import GestionFraisInterets
 
 
 # ─────────────────────────────────────────
@@ -205,22 +206,24 @@ def menu_gestion_comptes(clients_manager, operations_manager):
             break
 
 
-def menu_operations(operations_manager, clients_manager):
+def menu_operations(operations_manager, clients_manager, frais_manager):
     while True:
         afficher_separateur("OPÉRATIONS")
         print("  1. Dépôt")
         print("  2. Retrait")
-        print("  3. Virement")
+        print("  3. Virement (vers n'importe quel compte)")
+        print("  4. Appliquer intérêts/frais mensuels")
         print("  0. Retour")
         afficher_separateur()
 
-        choix = saisir_choix("Votre choix : ", ["0", "1", "2", "3"])
+        choix = saisir_choix("Votre choix : ", ["0", "1", "2", "3", "4"])
 
         if choix == "1":
             numero = input("Numéro de compte : ").strip()
             montant = saisir_montant("Montant à déposer : ")
             try:
                 transaction = operations_manager.depot(numero, montant)
+                frais_manager.appliquer_frais_sur_transaction(transaction, operations_manager.obtenir_compte(numero))
                 afficher_succes(f"Dépôt effectué : {transaction.montant:.2f} FCFA")
             except Exception as e:
                 afficher_erreur(str(e))
@@ -230,6 +233,7 @@ def menu_operations(operations_manager, clients_manager):
             montant = saisir_montant("Montant à retrait : ")
             try:
                 transaction = operations_manager.retrait(numero, montant)
+                frais_manager.appliquer_frais_sur_transaction(transaction, operations_manager.obtenir_compte(numero))
                 afficher_succes(f"Retrait effectué : {transaction.montant:.2f} FCFA")
             except Exception as e:
                 afficher_erreur(str(e))
@@ -240,9 +244,16 @@ def menu_operations(operations_manager, clients_manager):
             montant = saisir_montant("Montant à virer : ")
             try:
                 txs = operations_manager.virement(numero_origine, numero_cible, montant)
+                frais_manager.appliquer_frais_sur_transaction(txs[0], operations_manager.obtenir_compte(numero_origine))
+                frais_manager.appliquer_frais_sur_transaction(txs[1], operations_manager.obtenir_compte(numero_cible))
                 afficher_succes(f"Virement effectué : {txs[0].montant:.2f} FCFA")
             except Exception as e:
                 afficher_erreur(str(e))
+
+        elif choix == "4":
+            comptes = {c.numero_compte: c for c in operations_manager.lister_comptes()}
+            result = frais_manager.calculer_tous_frais_interets(comptes)
+            afficher_succes(f"Frais appliqués : {len(result['frais_gestion'])}, Intérêts appliqués : {len(result['interets'])}")
 
         elif choix == "0":
             break
@@ -277,7 +288,7 @@ def menu_historique_admin(operations_manager):
 #  Menu Client
 # ─────────────────────────────────────────
 
-def menu_client(client_connecte, clients_manager, operations_manager):
+def menu_client(client_connecte, clients_manager, operations_manager, frais_manager=None):
     """
     Menu pour un client standard.
     Il ne voit que ses propres comptes.
@@ -303,7 +314,7 @@ def menu_client(client_connecte, clients_manager, operations_manager):
                 afficher_separateur()
 
         elif choix == "2":
-            menu_operations_client(client_connecte, clients_manager, operations_manager)
+            menu_operations_client(client_connecte, clients_manager, operations_manager, frais_manager)
 
         elif choix == "3":
             menu_historique_client(client_connecte, operations_manager)
@@ -313,7 +324,27 @@ def menu_client(client_connecte, clients_manager, operations_manager):
             break
 
 
-def menu_operations_client(client_connecte, clients_manager, operations_manager):
+def menu_principal_public(operations_manager, frais_manager):
+    while True:
+        afficher_separateur("ACCUEIL BANQUE")
+        print("  1. Déposer de l'argent sur un compte (sans connexion)")
+        print("  0. Connexion")
+        afficher_separateur()
+        choix = saisir_choix("Votre choix : ", ["0", "1"])
+        if choix == "1":
+            numero = input("Numéro de compte destinataire : ").strip()
+            montant = saisir_montant("Montant à déposer : ")
+            try:
+                transaction = operations_manager.depot(numero, montant, description="Dépôt externe")
+                frais_manager.appliquer_frais_sur_transaction(transaction, operations_manager.obtenir_compte(numero))
+                afficher_succes(f"Dépôt effectué : {transaction.montant:.2f} FCFA")
+            except Exception as e:
+                afficher_erreur(str(e))
+        elif choix == "0":
+            break
+
+
+def menu_operations_client(client_connecte, clients_manager, operations_manager, frais_manager):
     comptes = operations_manager.lister_comptes(client_connecte.client_id)
     if not comptes:
         afficher_erreur("Vous n'avez aucun compte.")
@@ -323,14 +354,14 @@ def menu_operations_client(client_connecte, clients_manager, operations_manager)
         afficher_separateur("OPÉRATIONS")
         print("  1. Dépôt")
         print("  2. Retrait")
-        print("  3. Virement vers un autre de mes comptes")
+        print("  3. Virement entre mes comptes")
+        print("  4. Virement vers un autre client")
         print("  0. Retour")
         afficher_separateur()
 
-        choix = saisir_choix("Votre choix : ", ["0", "1", "2", "3"])
+        choix = saisir_choix("Votre choix : ", ["0", "1", "2", "3", "4"])
 
-        if choix in ["1", "2", "3"]:
-            # Afficher uniquement ses propres comptes
+        if choix in ["1", "2", "3", "4"]:
             afficher_separateur("MES COMPTES")
             numeros_valides = [cp.numero_compte for cp in comptes]
             for cp in comptes:
@@ -342,6 +373,7 @@ def menu_operations_client(client_connecte, clients_manager, operations_manager)
             montant = saisir_montant("Montant à déposer : ")
             try:
                 transaction = operations_manager.depot(numero, montant)
+                frais_manager.appliquer_frais_sur_transaction(transaction, operations_manager.obtenir_compte(numero))
                 afficher_succes(f"Dépôt effectué : {transaction.montant:.2f} FCFA")
             except Exception as e:
                 afficher_erreur(str(e))
@@ -351,6 +383,7 @@ def menu_operations_client(client_connecte, clients_manager, operations_manager)
             montant = saisir_montant("Montant à retrait : ")
             try:
                 transaction = operations_manager.retrait(numero, montant)
+                frais_manager.appliquer_frais_sur_transaction(transaction, operations_manager.obtenir_compte(numero))
                 afficher_succes(f"Retrait effectué : {transaction.montant:.2f} FCFA")
             except Exception as e:
                 afficher_erreur(str(e))
@@ -365,9 +398,26 @@ def menu_operations_client(client_connecte, clients_manager, operations_manager)
                 montant = saisir_montant("Montant à virer : ")
                 try:
                     txs = operations_manager.virement(numero_origine, numero_cible, montant)
+                    frais_manager.appliquer_frais_sur_transaction(txs[0], operations_manager.obtenir_compte(numero_origine))
+                    frais_manager.appliquer_frais_sur_transaction(txs[1], operations_manager.obtenir_compte(numero_cible))
                     afficher_succes(f"Virement effectué : {txs[0].montant:.2f} FCFA")
                 except Exception as e:
                     afficher_erreur(str(e))
+
+        elif choix == "4":
+            numero_origine = saisir_choix("Compte source : ", numeros_valides)
+            numero_cible = input("Numéro de compte destinataire (autre client) : ").strip()
+            if numero_cible in numeros_valides:
+                afficher_erreur("Veuillez choisir un compte qui n'est pas le vôtre.")
+                continue
+            montant = saisir_montant("Montant à virer : ")
+            try:
+                txs = operations_manager.virement(numero_origine, numero_cible, montant)
+                frais_manager.appliquer_frais_sur_transaction(txs[0], operations_manager.obtenir_compte(numero_origine))
+                frais_manager.appliquer_frais_sur_transaction(txs[1], operations_manager.obtenir_compte(numero_cible))
+                afficher_succes(f"Virement effectué : {txs[0].montant:.2f} FCFA")
+            except Exception as e:
+                afficher_erreur(str(e))
 
         elif choix == "0":
             break

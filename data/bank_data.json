@@ -39,7 +39,7 @@
       "numero_compte": "2362551605",
       "client_id": "d9ca9793-f214-4d28-bf37-ac00c3254ce6",
       "type_compte": "courant",
-      "solde": 949.5,
+      "solde": 5949.5,
       "date_creation": "2026-04-10T16:04:11.635110",
       "transactions": [
         {
@@ -68,6 +68,15 @@
           "compte_origine": null,
           "description": "Frais pour retrait",
           "date_transaction": "2026-04-10T16:04:11.635110"
+        },
+        {
+          "transaction_id": "d5e15e82-34f0-48f6-a05b-8f4ac0909524",
+          "numero_compte": "2362551605",
+          "type_transaction": "depot",
+          "montant": 5000.0,
+          "compte_origine": null,
+          "description": "Dépôt externe",
+          "date_transaction": "2026-04-10T16:52:58.936382"
         }
       ]
     },
@@ -75,7 +84,7 @@
       "numero_compte": "6235811698",
       "client_id": "d9ca9793-f214-4d28-bf37-ac00c3254ce6",
       "type_compte": "epargne",
-      "solde": 100500.0,
+      "solde": 95499.5,
       "date_creation": "2026-04-10T16:04:11.635110",
       "transactions": [
         {
@@ -95,6 +104,24 @@
           "compte_origine": null,
           "description": null,
           "date_transaction": "2026-04-10T16:11:36.657162"
+        },
+        {
+          "transaction_id": "dd385a83-2fd2-4658-8757-6650c048f91e",
+          "numero_compte": "6235811698",
+          "type_transaction": "retrait",
+          "montant": 5000.0,
+          "compte_origine": null,
+          "description": null,
+          "date_transaction": "2026-04-10T16:47:58.911679"
+        },
+        {
+          "transaction_id": "32ce2694-1b18-46a4-bb1b-517cadffce3a",
+          "numero_compte": "6235811698",
+          "type_transaction": "retrait",
+          "montant": 0.5,
+          "compte_origine": null,
+          "description": "Frais pour retrait",
+          "date_transaction": "2026-04-10T16:47:58.918195"
         }
       ]
     },
@@ -172,6 +199,15 @@
       "description": "Frais pour retrait",
       "date_transaction": "2026-04-10T16:04:11.635110"
     },
+    "d5e15e82-34f0-48f6-a05b-8f4ac0909524": {
+      "transaction_id": "d5e15e82-34f0-48f6-a05b-8f4ac0909524",
+      "numero_compte": "2362551605",
+      "type_transaction": "depot",
+      "montant": 5000.0,
+      "compte_origine": null,
+      "description": "Dépôt externe",
+      "date_transaction": "2026-04-10T16:52:58.936382"
+    },
     "ea30477c-f3aa-4a34-ae23-aa3e525e6575": {
       "transaction_id": "ea30477c-f3aa-4a34-ae23-aa3e525e6575",
       "numero_compte": "6235811698",
@@ -189,6 +225,24 @@
       "compte_origine": null,
       "description": null,
       "date_transaction": "2026-04-10T16:11:36.657162"
+    },
+    "dd385a83-2fd2-4658-8757-6650c048f91e": {
+      "transaction_id": "dd385a83-2fd2-4658-8757-6650c048f91e",
+      "numero_compte": "6235811698",
+      "type_transaction": "retrait",
+      "montant": 5000.0,
+      "compte_origine": null,
+      "description": null,
+      "date_transaction": "2026-04-10T16:47:58.911679"
+    },
+    "32ce2694-1b18-46a4-bb1b-517cadffce3a": {
+      "transaction_id": "32ce2694-1b18-46a4-bb1b-517cadffce3a",
+      "numero_compte": "6235811698",
+      "type_transaction": "retrait",
+      "montant": 0.5,
+      "compte_origine": null,
+      "description": "Frais pour retrait",
+      "date_transaction": "2026-04-10T16:47:58.918195"
     },
     "0def93c3-52c8-4161-93f4-bc54aa84d467": {
       "transaction_id": "0def93c3-52c8-4161-93f4-bc54aa84d467",

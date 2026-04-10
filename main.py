@@ -3,7 +3,7 @@ from clients.clients import ClientManager
 from operations.operations import BanqueService
 from services.auth import Auth
 from services.feux_interets import GestionFraisInterets
-from menus.menus import ecran_connexion, menu_admin, menu_client
+from menus.menus import ecran_connexion, menu_admin, menu_client, menu_principal_public
 from models.models import TypeRole
 
 
@@ -17,7 +17,6 @@ def main():
     banque.charger_comptes_transactions()
 
     frais = GestionFraisInterets()
-    _ = frais
 
     auth = Auth()
 
@@ -46,6 +45,7 @@ def main():
 
     try:
         while True:
+            menu_principal_public(banque, frais)
             rafraichir_auth()
             client = ecran_connexion(auth)
             if client is None:
@@ -54,7 +54,7 @@ def main():
             if client.role == TypeRole.ADMIN:
                 menu_admin(client, client_manager, banque)
             else:
-                menu_client(client, client_manager, banque)
+                menu_client(client, client_manager, banque, frais)
 
     except KeyboardInterrupt:
         print("\nArret demande. Sauvegarde des donnees...")

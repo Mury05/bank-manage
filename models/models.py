@@ -4,11 +4,11 @@ from typing import List, Optional
 import uuid
 
 # Constantes pour les frais et intérêts
-FRAIS_RETRAIT = 0.50  # 50 centimes par retrait
-FRAIS_VIREMENT = 1.00  # 1 euro par virement
+FRAIS_RETRAIT = 100  # 100f par retrait
+FRAIS_VIREMENT = 1000  # 1000f par virement
 TAUX_INTERET_EPARGNE = 0.015  # 1.5% d'intérêt annuel sur comptes épargne
-SEUIL_FRAIS_GESTION = 1000.00  # Frais de gestion si solde < 1000 euros
-FRAIS_GESTION_MENSUELS = 5.00  # 5 euros de frais de gestion mensuels
+SEUIL_FRAIS_GESTION = 1000000  # Frais de gestion si solde < 1000000f
+FRAIS_GESTION_MENSUELS = 500  # 500f de frais de gestion mensuels
 
 class TypeCompte(Enum):
     COURANT = "courant"
