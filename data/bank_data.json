@@ -21,6 +21,17 @@
       "mot_de_passe": "password123",
       "role": "client",
       "date_creation": "2026-04-10T16:04:11.635110"
+    },
+    "36ec7815-f309-4f74-b917-93b94c71cf52": {
+      "client_id": "36ec7815-f309-4f74-b917-93b94c71cf52",
+      "nom": "DESCHAMPS",
+      "prenom": "Didier",
+      "email": "didi@bank.com",
+      "telephone": "33614254789",
+      "identifiant": "ddeschamps",
+      "mot_de_passe": "didi123",
+      "role": "client",
+      "date_creation": "2026-04-10T16:19:09.594051"
     }
   },
   "comptes": {
@@ -64,7 +75,7 @@
       "numero_compte": "6235811698",
       "client_id": "d9ca9793-f214-4d28-bf37-ac00c3254ce6",
       "type_compte": "epargne",
-      "solde": 500.0,
+      "solde": 100500.0,
       "date_creation": "2026-04-10T16:04:11.635110",
       "transactions": [
         {
@@ -75,6 +86,60 @@
           "compte_origine": null,
           "description": "Épargne initiale",
           "date_transaction": "2026-04-10T16:04:11.635110"
+        },
+        {
+          "transaction_id": "754aad7c-575c-4a41-8b2b-775cad4d358b",
+          "numero_compte": "6235811698",
+          "type_transaction": "depot",
+          "montant": 100000.0,
+          "compte_origine": null,
+          "description": null,
+          "date_transaction": "2026-04-10T16:11:36.657162"
+        }
+      ]
+    },
+    "2139079425": {
+      "numero_compte": "2139079425",
+      "client_id": "36ec7815-f309-4f74-b917-93b94c71cf52",
+      "type_compte": "courant",
+      "solde": 9500000.0,
+      "date_creation": "2026-04-10T16:20:44.552167",
+      "transactions": [
+        {
+          "transaction_id": "0def93c3-52c8-4161-93f4-bc54aa84d467",
+          "numero_compte": "2139079425",
+          "type_transaction": "depot",
+          "montant": 10000000.0,
+          "compte_origine": null,
+          "description": null,
+          "date_transaction": "2026-04-10T16:22:20.420817"
+        },
+        {
+          "transaction_id": "87060d1d-184d-442a-9fa9-fd237ca7505d",
+          "numero_compte": "2139079425",
+          "type_transaction": "virement",
+          "montant": 500000.0,
+          "compte_origine": "9601596670",
+          "description": null,
+          "date_transaction": "2026-04-10T16:23:12.740089"
+        }
+      ]
+    },
+    "9601596670": {
+      "numero_compte": "9601596670",
+      "client_id": "36ec7815-f309-4f74-b917-93b94c71cf52",
+      "type_compte": "epargne",
+      "solde": 500000.0,
+      "date_creation": "2026-04-10T16:21:05.707731",
+      "transactions": [
+        {
+          "transaction_id": "346872b7-a45b-4125-9660-e577f3e864a2",
+          "numero_compte": "9601596670",
+          "type_transaction": "virement",
+          "montant": 500000.0,
+          "compte_origine": "2139079425",
+          "description": null,
+          "date_transaction": "2026-04-10T16:23:12.740116"
         }
       ]
     }
@@ -87,15 +152,6 @@
       "montant": 1000.0,
       "compte_origine": null,
       "description": "Dépôt initial",
-      "date_transaction": "2026-04-10T16:04:11.635110"
-    },
-    "ea30477c-f3aa-4a34-ae23-aa3e525e6575": {
-      "transaction_id": "ea30477c-f3aa-4a34-ae23-aa3e525e6575",
-      "numero_compte": "6235811698",
-      "type_transaction": "depot",
-      "montant": 500.0,
-      "compte_origine": null,
-      "description": "Épargne initiale",
       "date_transaction": "2026-04-10T16:04:11.635110"
     },
     "cd7c0ccc-e425-4c3f-a537-930682b27336": {
@@ -115,6 +171,51 @@
       "compte_origine": null,
       "description": "Frais pour retrait",
       "date_transaction": "2026-04-10T16:04:11.635110"
+    },
+    "ea30477c-f3aa-4a34-ae23-aa3e525e6575": {
+      "transaction_id": "ea30477c-f3aa-4a34-ae23-aa3e525e6575",
+      "numero_compte": "6235811698",
+      "type_transaction": "depot",
+      "montant": 500.0,
+      "compte_origine": null,
+      "description": "Épargne initiale",
+      "date_transaction": "2026-04-10T16:04:11.635110"
+    },
+    "754aad7c-575c-4a41-8b2b-775cad4d358b": {
+      "transaction_id": "754aad7c-575c-4a41-8b2b-775cad4d358b",
+      "numero_compte": "6235811698",
+      "type_transaction": "depot",
+      "montant": 100000.0,
+      "compte_origine": null,
+      "description": null,
+      "date_transaction": "2026-04-10T16:11:36.657162"
+    },
+    "0def93c3-52c8-4161-93f4-bc54aa84d467": {
+      "transaction_id": "0def93c3-52c8-4161-93f4-bc54aa84d467",
+      "numero_compte": "2139079425",
+      "type_transaction": "depot",
+      "montant": 10000000.0,
+      "compte_origine": null,
+      "description": null,
+      "date_transaction": "2026-04-10T16:22:20.420817"
+    },
+    "87060d1d-184d-442a-9fa9-fd237ca7505d": {
+      "transaction_id": "87060d1d-184d-442a-9fa9-fd237ca7505d",
+      "numero_compte": "2139079425",
+      "type_transaction": "virement",
+      "montant": 500000.0,
+      "compte_origine": "9601596670",
+      "description": null,
+      "date_transaction": "2026-04-10T16:23:12.740089"
+    },
+    "346872b7-a45b-4125-9660-e577f3e864a2": {
+      "transaction_id": "346872b7-a45b-4125-9660-e577f3e864a2",
+      "numero_compte": "9601596670",
+      "type_transaction": "virement",
+      "montant": 500000.0,
+      "compte_origine": "2139079425",
+      "description": null,
+      "date_transaction": "2026-04-10T16:23:12.740116"
     }
   }
 }

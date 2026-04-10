@@ -93,11 +93,11 @@ def menu_admin(client_connecte, clients_manager, operations_manager):
         if choix == "1":
             menu_gestion_clients(clients_manager)
         elif choix == "2":
-            menu_gestion_comptes(clients_manager)
+            menu_gestion_comptes(clients_manager, operations_manager)
         elif choix == "3":
             menu_operations(operations_manager, clients_manager)
         elif choix == "4":
-            menu_historique_admin(clients_manager)
+            menu_historique_admin(operations_manager)
         elif choix == "0":
             afficher_succes("Déconnexion.")
             break
@@ -132,10 +132,10 @@ def menu_gestion_clients(clients_manager):
             prenom = input("Nouveau prénom : ").strip() or None
             email = input("Nouvel email : ").strip() or None
             telephone = input("Nouveau téléphone : ").strip() or None
-            ok = clients_manager.modifier_client(client_id, nom=nom, prenom=prenom, email=email, telephone=telephone)
-            if ok:
+            try:
+                client = clients_manager.modifier_client(client_id, nom=nom, prenom=prenom, email=email, telephone=telephone)
                 afficher_succes("Client modifié.")
-            else:
+            except Exception:
                 afficher_erreur("Client introuvable.")
 
         elif choix == "3":
@@ -162,7 +162,7 @@ def menu_gestion_clients(clients_manager):
             break
 
 
-def menu_gestion_comptes(clients_manager):
+def menu_gestion_comptes(clients_manager, operations_manager):
     while True:
         afficher_separateur("GESTION DES COMPTES")
         print("  1. Créer un compte")
@@ -176,23 +176,23 @@ def menu_gestion_comptes(clients_manager):
         if choix == "1":
             client_id = input("ID du client : ").strip()
             type_str = saisir_choix("Type (courant/epargne) : ", ["courant", "epargne"])
-            compte = clients_manager.creer_compte(client_id, type_str)
-            if compte:
+            try:
+                compte = operations_manager.creer_compte(client_id, type_str)
                 afficher_succes(f"Compte {compte.numero_compte} créé ({compte.type_compte.value})")
-            else:
-                afficher_erreur("Client introuvable.")
+            except Exception as e:
+                afficher_erreur(str(e))
 
         elif choix == "2":
             numero = input("Numéro de compte : ").strip()
-            compte = clients_manager.obtenir_compte(numero)
-            if compte:
+            try:
+                compte = operations_manager.obtenir_compte(numero)
                 print(f"\n  Solde : {compte.solde:.2f} FCFA")
-            else:
+            except Exception:
                 afficher_erreur("Compte introuvable.")
 
         elif choix == "3":
             client_id = input("ID du client : ").strip()
-            comptes = clients_manager.lister_comptes(client_id)
+            comptes = operations_manager.lister_comptes(client_id)
             if not comptes:
                 print("Aucun compte trouvé.")
             else:
@@ -219,41 +219,41 @@ def menu_operations(operations_manager, clients_manager):
         if choix == "1":
             numero = input("Numéro de compte : ").strip()
             montant = saisir_montant("Montant à déposer : ")
-            ok, message = operations_manager.depot(numero, montant)
-            if ok:
-                afficher_succes(message)
-            else:
-                afficher_erreur(message)
+            try:
+                transaction = operations_manager.depot(numero, montant)
+                afficher_succes(f"Dépôt effectué : {transaction.montant:.2f} FCFA")
+            except Exception as e:
+                afficher_erreur(str(e))
 
         elif choix == "2":
             numero = input("Numéro de compte : ").strip()
             montant = saisir_montant("Montant à retrait : ")
-            ok, message = operations_manager.retrait(numero, montant)
-            if ok:
-                afficher_succes(message)
-            else:
-                afficher_erreur(message)
+            try:
+                transaction = operations_manager.retrait(numero, montant)
+                afficher_succes(f"Retrait effectué : {transaction.montant:.2f} FCFA")
+            except Exception as e:
+                afficher_erreur(str(e))
 
         elif choix == "3":
             numero_origine = input("Compte source : ").strip()
             numero_cible = input("Compte destinataire : ").strip()
             montant = saisir_montant("Montant à virer : ")
-            ok, message = operations_manager.virement(numero_origine, numero_cible, montant)
-            if ok:
-                afficher_succes(message)
-            else:
-                afficher_erreur(message)
+            try:
+                txs = operations_manager.virement(numero_origine, numero_cible, montant)
+                afficher_succes(f"Virement effectué : {txs[0].montant:.2f} FCFA")
+            except Exception as e:
+                afficher_erreur(str(e))
 
         elif choix == "0":
             break
 
 
-def menu_historique_admin(clients_manager):
+def menu_historique_admin(operations_manager):
     afficher_separateur("HISTORIQUE D'UN COMPTE")
     numero = input("Numéro de compte : ").strip()
-    compte = clients_manager.obtenir_compte(numero)
-
-    if not compte:
+    try:
+        compte = operations_manager.obtenir_compte(numero)
+    except Exception:
         afficher_erreur("Compte introuvable.")
         return
 
@@ -293,7 +293,7 @@ def menu_client(client_connecte, clients_manager, operations_manager):
         choix = saisir_choix("Votre choix : ", ["0", "1", "2", "3"])
 
         if choix == "1":
-            comptes = clients_manager.lister_comptes(client_connecte.client_id)
+            comptes = operations_manager.lister_comptes(client_connecte.client_id)
             if not comptes:
                 print("Vous n'avez aucun compte.")
             else:
@@ -306,7 +306,7 @@ def menu_client(client_connecte, clients_manager, operations_manager):
             menu_operations_client(client_connecte, clients_manager, operations_manager)
 
         elif choix == "3":
-            menu_historique_client(client_connecte, clients_manager)
+            menu_historique_client(client_connecte, operations_manager)
 
         elif choix == "0":
             afficher_succes("Déconnexion.")
@@ -314,7 +314,7 @@ def menu_client(client_connecte, clients_manager, operations_manager):
 
 
 def menu_operations_client(client_connecte, clients_manager, operations_manager):
-    comptes = clients_manager.lister_comptes(client_connecte.client_id)
+    comptes = operations_manager.lister_comptes(client_connecte.client_id)
     if not comptes:
         afficher_erreur("Vous n'avez aucun compte.")
         return
@@ -340,20 +340,20 @@ def menu_operations_client(client_connecte, clients_manager, operations_manager)
         if choix == "1":
             numero = saisir_choix("Numéro de compte : ", numeros_valides)
             montant = saisir_montant("Montant à déposer : ")
-            ok, message = operations_manager.depot(numero, montant)
-            if ok:
-                afficher_succes(message)
-            else:
-                afficher_erreur(message)
+            try:
+                transaction = operations_manager.depot(numero, montant)
+                afficher_succes(f"Dépôt effectué : {transaction.montant:.2f} FCFA")
+            except Exception as e:
+                afficher_erreur(str(e))
 
         elif choix == "2":
             numero = saisir_choix("Numéro de compte : ", numeros_valides)
             montant = saisir_montant("Montant à retrait : ")
-            ok, message = operations_manager.retrait(numero, montant)
-            if ok:
-                afficher_succes(message)
-            else:
-                afficher_erreur(message)
+            try:
+                transaction = operations_manager.retrait(numero, montant)
+                afficher_succes(f"Retrait effectué : {transaction.montant:.2f} FCFA")
+            except Exception as e:
+                afficher_erreur(str(e))
 
         elif choix == "3":
             if len(comptes) < 2:
@@ -363,18 +363,18 @@ def menu_operations_client(client_connecte, clients_manager, operations_manager)
                 cibles = [n for n in numeros_valides if n != numero_origine]
                 numero_cible = saisir_choix("Compte destinataire : ", cibles)
                 montant = saisir_montant("Montant à virer : ")
-                ok, message = operations_manager.virement(numero_origine, numero_cible, montant)
-                if ok:
-                    afficher_succes(message)
-                else:
-                    afficher_erreur(message)
+                try:
+                    txs = operations_manager.virement(numero_origine, numero_cible, montant)
+                    afficher_succes(f"Virement effectué : {txs[0].montant:.2f} FCFA")
+                except Exception as e:
+                    afficher_erreur(str(e))
 
         elif choix == "0":
             break
 
 
-def menu_historique_client(client_connecte, clients_manager):
-    comptes = clients_manager.lister_comptes(client_connecte.client_id)
+def menu_historique_client(client_connecte, operations_manager):
+    comptes = operations_manager.lister_comptes(client_connecte.client_id)
     if not comptes:
         afficher_erreur("Vous n'avez aucun compte.")
         return
@@ -386,7 +386,11 @@ def menu_historique_client(client_connecte, clients_manager):
     afficher_separateur()
 
     numero = saisir_choix("Numéro de compte : ", numeros_valides)
-    compte = clients_manager.obtenir_compte(numero)
+    try:
+        compte = operations_manager.obtenir_compte(numero)
+    except Exception:
+        afficher_erreur("Compte introuvable.")
+        return
 
     print("  1. Tout l'historique")
     print("  2. Dépôts uniquement")

@@ -1,13 +1,23 @@
-﻿from typing import Dict, List, Optional
-
+﻿from typing import Dict, Optional
 from models.models import Client, TypeRole
+from services.manage_data import ManageData
 
 
 class ClientManager:
     """Gestion des clients (CRUD)."""
 
-    def __init__(self):
+    def __init__(self, manage_data: Optional[ManageData] = None):
         self._clients: Dict[str, Client] = {}
+        self._manage_data = manage_data
+
+    def charger_clients(self):
+        if self._manage_data:
+            clients, _, _ = self._manage_data.charger_donnees()
+            self._clients = clients
+
+    def sauvegarder_clients(self):
+        if self._manage_data:
+            self._manage_data.sauvegarder_partiel(clients=self._clients)
 
     def creer_client(
         self,
@@ -29,6 +39,7 @@ class ClientManager:
             role=role,
         )
         self._clients[client.client_id] = client
+        self.sauvegarder_clients()
         return client
 
     def obtenir_client(self, client_id):
@@ -39,13 +50,13 @@ class ClientManager:
     def modifier_client(
         self,
         client_id,
-        nom,
-        prenom,
-        email,
-        telephone,
-        identifiant,
-        mot_de_passe,
-        role,
+        nom: Optional[str] = None,
+        prenom: Optional[str] = None,
+        email: Optional[str] = None,
+        telephone: Optional[str] = None,
+        identifiant: Optional[str] = None,
+        mot_de_passe: Optional[str] = None,
+        role: Optional[TypeRole] = None,
     ):
         client = self.obtenir_client(client_id)
 
@@ -64,12 +75,15 @@ class ClientManager:
         if role is not None:
             client.role = role
 
+        self.sauvegarder_clients()
         return client
 
     def supprimer_client(self, client_id) :
         if client_id not in self._clients:
-            raise ValueError("Client inexistant")
+            return False
         del self._clients[client_id]
+        self.sauvegarder_clients()
+        return True
 
     def lister_clients(self) :
         return list(self._clients.values())

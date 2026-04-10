@@ -1,12 +1,24 @@
 ﻿from models.models import Compte, Transaction, TypeCompte, TypeTransaction
+from services.manage_data import ManageData
 
 
 class BanqueService:
     """Gestion des comptes et des operations bancaires."""
 
-    def __init__(self, client_manager):
+    def __init__(self, client_manager, manage_data: ManageData = None):
         self._client_manager = client_manager
         self._comptes = {}
+        self._manage_data = manage_data
+
+    def charger_comptes_transactions(self):
+        if self._manage_data:
+            _, comptes, _ = self._manage_data.charger_donnees()
+            self._comptes = comptes
+            # Les transactions sont déjà dans les comptes (attribut .transactions)
+
+    def sauvegarder_comptes_transactions(self):
+        if self._manage_data:
+            self._manage_data.sauvegarder_partiel(comptes=self._comptes)
 
     def creer_compte(self, client_id, type_compte):
         # Verifie l'existence du client
@@ -20,6 +32,7 @@ class BanqueService:
 
         compte = Compte(client_id=client_id, type_compte=type_compte)
         self._comptes[compte.numero_compte] = compte
+        self.sauvegarder_comptes_transactions()
         return compte
 
     def obtenir_compte(self, numero_compte):
@@ -48,6 +61,7 @@ class BanqueService:
             description=description,
         )
         compte.transactions.append(transaction)
+        self.sauvegarder_comptes_transactions()
         return transaction
 
     def retrait(self, numero_compte, montant, description=None):
@@ -65,6 +79,7 @@ class BanqueService:
             description=description,
         )
         compte.transactions.append(transaction)
+        self.sauvegarder_comptes_transactions()
         return transaction
 
     def virement(self, compte_source, compte_cible, montant, description=None):
@@ -105,6 +120,7 @@ class BanqueService:
             cible.solde -= montant
             raise
 
+        self.sauvegarder_comptes_transactions()
         return [transaction_source, transaction_cible]
 
     @staticmethod
