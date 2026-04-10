@@ -1,0 +1,404 @@
+from models.models import TypeTransaction
+from history.history import afficher_historique, afficher_historique_filtre
+
+
+# ─────────────────────────────────────────
+#  Utilitaires d'affichage
+# ─────────────────────────────────────────
+
+def afficher_separateur(titre: str = ""):
+    if titre:
+        print(f"\n{'─' * 10} {titre} {'─' * 10}")
+    else:
+        print("─" * 32)
+
+
+def afficher_erreur(message: str):
+    print(f"\n[ERREUR] {message}")
+
+
+def afficher_succes(message: str):
+    print(f"\n[OK] {message}")
+
+
+def saisir_montant(invite: str) -> float:
+    """Demande un montant à l'utilisateur et vérifie qu'il est positif."""
+    while True:
+        try:
+            montant = float(input(invite))
+            if montant <= 0:
+                afficher_erreur("Le montant doit être supérieur à 0.")
+            else:
+                return montant
+        except ValueError:
+            afficher_erreur("Veuillez entrer un nombre valide.")
+
+
+def saisir_choix(invite: str, choix_valides: list) -> str:
+    """Demande un choix parmi une liste de valeurs valides."""
+    while True:
+        choix = input(invite).strip()
+        if choix in choix_valides:
+            return choix
+        afficher_erreur(f"Choix invalide. Options : {', '.join(choix_valides)}")
+
+
+# ─────────────────────────────────────────
+#  Écran de connexion
+# ─────────────────────────────────────────
+
+def ecran_connexion(auth) -> object:
+    """
+    Affiche l'écran de connexion.
+    `auth` est le module auth.py d'authentification.
+    Retourne l'objet Client connecté ou None.
+    """
+    afficher_separateur("BIENVENUE — BANQUE CONSOLE")
+    print("  Système de gestion bancaire\n")
+
+    identifiant = input("Identifiant : ").strip()
+    mot_de_passe = input("Mot de passe : ").strip()
+
+    client = auth.connexion(identifiant, mot_de_passe)
+
+    if client is None:
+        afficher_erreur("Identifiant ou mot de passe incorrect.")
+        return None
+
+    afficher_succes(f"Connecté en tant que {client.prenom} {client.nom} ({client.role.value})")
+    return client
+
+
+# ─────────────────────────────────────────
+#  Menu Admin
+# ─────────────────────────────────────────
+
+def menu_admin(client_connecte, clients_manager, operations_manager):
+    """
+    Menu principal pour un administrateur.
+    - clients_manager : module clients.py d'administration des clients
+    - operations_manager : module operations.py d'administration des opérations
+    """
+    while True:
+        afficher_separateur("MENU ADMIN")
+        print("  1. Gérer les clients")
+        print("  2. Gérer les comptes")
+        print("  3. Effectuer une opération")
+        print("  4. Voir l'historique d'un compte")
+        print("  0. Se déconnecter")
+        afficher_separateur()
+
+        choix = saisir_choix("Votre choix : ", ["0", "1", "2", "3", "4"])
+
+        if choix == "1":
+            menu_gestion_clients(clients_manager)
+        elif choix == "2":
+            menu_gestion_comptes(clients_manager)
+        elif choix == "3":
+            menu_operations(operations_manager, clients_manager)
+        elif choix == "4":
+            menu_historique_admin(clients_manager)
+        elif choix == "0":
+            afficher_succes("Déconnexion.")
+            break
+
+
+def menu_gestion_clients(clients_manager):
+    while True:
+        afficher_separateur("GESTION DES CLIENTS")
+        print("  1. Créer un client")
+        print("  2. Modifier un client")
+        print("  3. Supprimer un client")
+        print("  4. Lister tous les clients")
+        print("  0. Retour")
+        afficher_separateur()
+
+        choix = saisir_choix("Votre choix : ", ["0", "1", "2", "3", "4"])
+
+        if choix == "1":
+            nom = input("Nom : ").strip()
+            prenom = input("Prénom : ").strip()
+            email = input("Email : ").strip()
+            telephone = input("Téléphone : ").strip()
+            identifiant = input("Identifiant : ").strip()
+            mot_de_passe = input("Mot de passe : ").strip()
+            client = clients_manager.creer_client(nom, prenom, email, telephone, identifiant, mot_de_passe)
+            afficher_succes(f"Client {client.prenom} {client.nom} créé (ID : {client.client_id})")
+
+        elif choix == "2":
+            client_id = input("ID du client à modifier : ").strip()
+            print("Laisser vide pour ne pas modifier.")
+            nom = input("Nouveau nom : ").strip() or None
+            prenom = input("Nouveau prénom : ").strip() or None
+            email = input("Nouvel email : ").strip() or None
+            telephone = input("Nouveau téléphone : ").strip() or None
+            ok = clients_manager.modifier_client(client_id, nom=nom, prenom=prenom, email=email, telephone=telephone)
+            if ok:
+                afficher_succes("Client modifié.")
+            else:
+                afficher_erreur("Client introuvable.")
+
+        elif choix == "3":
+            client_id = input("ID du client à supprimer : ").strip()
+            confirmation = input(f"Confirmer la suppression ? (oui/non) : ").strip().lower()
+            if confirmation == "oui":
+                ok = clients_manager.supprimer_client(client_id)
+                if ok:
+                    afficher_succes("Client supprimé.")
+                else:
+                    afficher_erreur("Client introuvable.")
+
+        elif choix == "4":
+            clients = clients_manager.lister_clients()
+            if not clients:
+                print("Aucun client enregistré.")
+            else:
+                afficher_separateur("LISTE DES CLIENTS")
+                for c in clients:
+                    print(f"  {c.client_id[:8]}...  {c.prenom} {c.nom}  |  {c.email}  |  {c.telephone}")
+                afficher_separateur()
+
+        elif choix == "0":
+            break
+
+
+def menu_gestion_comptes(clients_manager):
+    while True:
+        afficher_separateur("GESTION DES COMPTES")
+        print("  1. Créer un compte")
+        print("  2. Consulter le solde")
+        print("  3. Lister les comptes d'un client")
+        print("  0. Retour")
+        afficher_separateur()
+
+        choix = saisir_choix("Votre choix : ", ["0", "1", "2", "3"])
+
+        if choix == "1":
+            client_id = input("ID du client : ").strip()
+            type_str = saisir_choix("Type (courant/epargne) : ", ["courant", "epargne"])
+            compte = clients_manager.creer_compte(client_id, type_str)
+            if compte:
+                afficher_succes(f"Compte {compte.numero_compte} créé ({compte.type_compte.value})")
+            else:
+                afficher_erreur("Client introuvable.")
+
+        elif choix == "2":
+            numero = input("Numéro de compte : ").strip()
+            compte = clients_manager.obtenir_compte(numero)
+            if compte:
+                print(f"\n  Solde : {compte.solde:.2f} FCFA")
+            else:
+                afficher_erreur("Compte introuvable.")
+
+        elif choix == "3":
+            client_id = input("ID du client : ").strip()
+            comptes = clients_manager.lister_comptes(client_id)
+            if not comptes:
+                print("Aucun compte trouvé.")
+            else:
+                afficher_separateur("COMPTES")
+                for cp in comptes:
+                    print(f"  {cp.numero_compte}  |  {cp.type_compte.value}  |  {cp.solde:.2f} FCFA")
+                afficher_separateur()
+
+        elif choix == "0":
+            break
+
+
+def menu_operations(operations_manager, clients_manager):
+    while True:
+        afficher_separateur("OPÉRATIONS")
+        print("  1. Dépôt")
+        print("  2. Retrait")
+        print("  3. Virement")
+        print("  0. Retour")
+        afficher_separateur()
+
+        choix = saisir_choix("Votre choix : ", ["0", "1", "2", "3"])
+
+        if choix == "1":
+            numero = input("Numéro de compte : ").strip()
+            montant = saisir_montant("Montant à déposer : ")
+            ok, message = operations_manager.depot(numero, montant)
+            if ok:
+                afficher_succes(message)
+            else:
+                afficher_erreur(message)
+
+        elif choix == "2":
+            numero = input("Numéro de compte : ").strip()
+            montant = saisir_montant("Montant à retrait : ")
+            ok, message = operations_manager.retrait(numero, montant)
+            if ok:
+                afficher_succes(message)
+            else:
+                afficher_erreur(message)
+
+        elif choix == "3":
+            numero_origine = input("Compte source : ").strip()
+            numero_cible = input("Compte destinataire : ").strip()
+            montant = saisir_montant("Montant à virer : ")
+            ok, message = operations_manager.virement(numero_origine, numero_cible, montant)
+            if ok:
+                afficher_succes(message)
+            else:
+                afficher_erreur(message)
+
+        elif choix == "0":
+            break
+
+
+def menu_historique_admin(clients_manager):
+    afficher_separateur("HISTORIQUE D'UN COMPTE")
+    numero = input("Numéro de compte : ").strip()
+    compte = clients_manager.obtenir_compte(numero)
+
+    if not compte:
+        afficher_erreur("Compte introuvable.")
+        return
+
+    print("  1. Tout l'historique")
+    print("  2. Dépôts uniquement")
+    print("  3. Retraits uniquement")
+    print("  4. Virements uniquement")
+    choix = saisir_choix("Votre choix : ", ["1", "2", "3", "4"])
+
+    if choix == "1":
+        afficher_historique(compte)
+    elif choix == "2":
+        afficher_historique_filtre(compte, TypeTransaction.DEPOT)
+    elif choix == "3":
+        afficher_historique_filtre(compte, TypeTransaction.RETRAIT)
+    elif choix == "4":
+        afficher_historique_filtre(compte, TypeTransaction.VIREMENT)
+
+
+# ─────────────────────────────────────────
+#  Menu Client
+# ─────────────────────────────────────────
+
+def menu_client(client_connecte, clients_manager, operations_manager):
+    """
+    Menu pour un client standard.
+    Il ne voit que ses propres comptes.
+    """
+    while True:
+        afficher_separateur(f"MON ESPACE — {client_connecte.prenom} {client_connecte.nom}")
+        print("  1. Mes comptes et soldes")
+        print("  2. Effectuer une opération")
+        print("  3. Voir mon historique")
+        print("  0. Se déconnecter")
+        afficher_separateur()
+
+        choix = saisir_choix("Votre choix : ", ["0", "1", "2", "3"])
+
+        if choix == "1":
+            comptes = clients_manager.lister_comptes(client_connecte.client_id)
+            if not comptes:
+                print("Vous n'avez aucun compte.")
+            else:
+                afficher_separateur("MES COMPTES")
+                for cp in comptes:
+                    print(f"  {cp.numero_compte}  |  {cp.type_compte.value}  |  {cp.solde:.2f} FCFA")
+                afficher_separateur()
+
+        elif choix == "2":
+            menu_operations_client(client_connecte, clients_manager, operations_manager)
+
+        elif choix == "3":
+            menu_historique_client(client_connecte, clients_manager)
+
+        elif choix == "0":
+            afficher_succes("Déconnexion.")
+            break
+
+
+def menu_operations_client(client_connecte, clients_manager, operations_manager):
+    comptes = clients_manager.lister_comptes(client_connecte.client_id)
+    if not comptes:
+        afficher_erreur("Vous n'avez aucun compte.")
+        return
+
+    while True:
+        afficher_separateur("OPÉRATIONS")
+        print("  1. Dépôt")
+        print("  2. Retrait")
+        print("  3. Virement vers un autre de mes comptes")
+        print("  0. Retour")
+        afficher_separateur()
+
+        choix = saisir_choix("Votre choix : ", ["0", "1", "2", "3"])
+
+        if choix in ["1", "2", "3"]:
+            # Afficher uniquement ses propres comptes
+            afficher_separateur("MES COMPTES")
+            numeros_valides = [cp.numero_compte for cp in comptes]
+            for cp in comptes:
+                print(f"  {cp.numero_compte}  |  {cp.type_compte.value}  |  {cp.solde:.2f} FCFA")
+            afficher_separateur()
+
+        if choix == "1":
+            numero = saisir_choix("Numéro de compte : ", numeros_valides)
+            montant = saisir_montant("Montant à déposer : ")
+            ok, message = operations_manager.depot(numero, montant)
+            if ok:
+                afficher_succes(message)
+            else:
+                afficher_erreur(message)
+
+        elif choix == "2":
+            numero = saisir_choix("Numéro de compte : ", numeros_valides)
+            montant = saisir_montant("Montant à retrait : ")
+            ok, message = operations_manager.retrait(numero, montant)
+            if ok:
+                afficher_succes(message)
+            else:
+                afficher_erreur(message)
+
+        elif choix == "3":
+            if len(comptes) < 2:
+                afficher_erreur("Vous devez avoir au moins 2 comptes pour effectuer un virement.")
+            else:
+                numero_origine = saisir_choix("Compte source : ", numeros_valides)
+                cibles = [n for n in numeros_valides if n != numero_origine]
+                numero_cible = saisir_choix("Compte destinataire : ", cibles)
+                montant = saisir_montant("Montant à virer : ")
+                ok, message = operations_manager.virement(numero_origine, numero_cible, montant)
+                if ok:
+                    afficher_succes(message)
+                else:
+                    afficher_erreur(message)
+
+        elif choix == "0":
+            break
+
+
+def menu_historique_client(client_connecte, clients_manager):
+    comptes = clients_manager.lister_comptes(client_connecte.client_id)
+    if not comptes:
+        afficher_erreur("Vous n'avez aucun compte.")
+        return
+
+    afficher_separateur("MON HISTORIQUE")
+    numeros_valides = [cp.numero_compte for cp in comptes]
+    for cp in comptes:
+        print(f"  {cp.numero_compte}  |  {cp.type_compte.value}  |  {cp.solde:.2f} FCFA")
+    afficher_separateur()
+
+    numero = saisir_choix("Numéro de compte : ", numeros_valides)
+    compte = clients_manager.obtenir_compte(numero)
+
+    print("  1. Tout l'historique")
+    print("  2. Dépôts uniquement")
+    print("  3. Retraits uniquement")
+    print("  4. Virements uniquement")
+    choix = saisir_choix("Votre choix : ", ["1", "2", "3", "4"])
+
+    if choix == "1":
+        afficher_historique(compte)
+    elif choix == "2":
+        afficher_historique_filtre(compte, TypeTransaction.DEPOT)
+    elif choix == "3":
+        afficher_historique_filtre(compte, TypeTransaction.RETRAIT)
+    elif choix == "4":
+        afficher_historique_filtre(compte, TypeTransaction.VIREMENT)
