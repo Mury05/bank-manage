@@ -39,7 +39,7 @@
       "numero_compte": "2362551605",
       "client_id": "d9ca9793-f214-4d28-bf37-ac00c3254ce6",
       "type_compte": "courant",
-      "solde": 5949.5,
+      "solde": 35949.5,
       "date_creation": "2026-04-10T16:04:11.635110",
       "transactions": [
         {
@@ -77,6 +77,15 @@
           "compte_origine": null,
           "description": "Dépôt externe",
           "date_transaction": "2026-04-10T16:52:58.936382"
+        },
+        {
+          "transaction_id": "639c57c9-a3c7-4a45-935b-85b6cb849b6e",
+          "numero_compte": "2362551605",
+          "type_transaction": "depot",
+          "montant": 30000.0,
+          "compte_origine": null,
+          "description": "Dépôt externe",
+          "date_transaction": "2026-04-10T17:05:52.552777"
         }
       ]
     },
@@ -207,6 +216,15 @@
       "compte_origine": null,
       "description": "Dépôt externe",
       "date_transaction": "2026-04-10T16:52:58.936382"
+    },
+    "639c57c9-a3c7-4a45-935b-85b6cb849b6e": {
+      "transaction_id": "639c57c9-a3c7-4a45-935b-85b6cb849b6e",
+      "numero_compte": "2362551605",
+      "type_transaction": "depot",
+      "montant": 30000.0,
+      "compte_origine": null,
+      "description": "Dépôt externe",
+      "date_transaction": "2026-04-10T17:05:52.552777"
     },
     "ea30477c-f3aa-4a34-ae23-aa3e525e6575": {
       "transaction_id": "ea30477c-f3aa-4a34-ae23-aa3e525e6575",

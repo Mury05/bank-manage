@@ -9,11 +9,15 @@ class GestionFraisInterets:
         self.date_dernier_calcul = datetime.now()
     
     def calculer_frais_operation(self, type_transaction: TypeTransaction, montant: float) -> float:
-        """Calcule les frais pour une opération donnée"""
+        """Calcule les frais pour une opération donnée, proportionnels au montant."""
         if type_transaction == TypeTransaction.RETRAIT:
-            return FRAIS_RETRAIT
+            # Exemple : 0.5% du montant, minimum FRAIS_RETRAIT
+            frais = montant * 0.005
+            return frais
         elif type_transaction == TypeTransaction.VIREMENT:
-            return FRAIS_VIREMENT
+            # Exemple : 1% du montant, minimum FRAIS_VIREMENT
+            frais = montant * 0.01
+            return frais
         else:
             return 0.0
     

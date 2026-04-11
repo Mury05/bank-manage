@@ -1,6 +1,6 @@
 from models.models import TypeTransaction
 from history.history import afficher_historique, afficher_historique_filtre
-from services.feux_interets import GestionFraisInterets
+from services.frais_interets import GestionFraisInterets
 
 
 # ─────────────────────────────────────────

@@ -2,7 +2,7 @@
 from clients.clients import ClientManager
 from operations.operations import BanqueService
 from services.auth import Auth
-from services.feux_interets import GestionFraisInterets
+from services.frais_interets import GestionFraisInterets
 from menus.menus import ecran_connexion, menu_admin, menu_client, menu_principal_public
 from models.models import TypeRole
 
